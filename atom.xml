@@ -6,7 +6,7 @@
   <link href="https://nicksxs.me/atom.xml" rel="self"/>
   
   <link href="https://nicksxs.me/"/>
-  <updated>2026-11-22T15:10:00.000Z</updated>
+  <updated>2026-11-29T14:50:00.000Z</updated>
   <id>https://nicksxs.me/</id>
   
   <author>
@@ -15,6 +15,31 @@
   </author>
   
   <generator uri="https://hexo.io/">Hexo</generator>
+  
+  <entry>
+    <title>PageIndex、向量 RAG 和 BM25：三种文档检索思路有什么区别</title>
+    <link href="https://nicksxs.me/2026/11/29/PageIndex-%E6%99%AE%E9%80%9A%E5%90%91%E9%87%8FRAG%E4%B8%8EBM25-%E4%B8%89%E7%A7%8D%E6%96%87%E6%A1%A3%E6%A3%80%E7%B4%A2%E6%80%9D%E8%B7%AF%E6%9C%89%E4%BB%80%E4%B9%88%E5%8C%BA%E5%88%AB/"/>
+    <id>https://nicksxs.me/2026/11/29/PageIndex-%E6%99%AE%E9%80%9A%E5%90%91%E9%87%8FRAG%E4%B8%8EBM25-%E4%B8%89%E7%A7%8D%E6%96%87%E6%A1%A3%E6%A3%80%E7%B4%A2%E6%80%9D%E8%B7%AF%E6%9C%89%E4%BB%80%E4%B9%88%E5%8C%BA%E5%88%AB/</id>
+    <published>2026-11-29T14:50:00.000Z</published>
+    <updated>2026-11-29T14:50:00.000Z</updated>
+    
+    
+    <summary type="html">拆解 BM25、普通向量 RAG 和 PageIndex 的工作原理、适用边界与代价，并说明在工程里如何根据文档规模和查询类型做选型或组合。</summary>
+    
+    
+    
+    <category term="LLM" scheme="https://nicksxs.me/categories/LLM/"/>
+    
+    
+    <category term="LLM" scheme="https://nicksxs.me/tags/LLM/"/>
+    
+    <category term="RAG" scheme="https://nicksxs.me/tags/RAG/"/>
+    
+    <category term="PageIndex" scheme="https://nicksxs.me/tags/PageIndex/"/>
+    
+    <category term="BM25" scheme="https://nicksxs.me/tags/BM25/"/>
+    
+  </entry>
   
   <entry>
     <title>Remote Codex 0.2.0：一套手机界面同时控制本机 Codex 与 Antigravity</title>
@@ -490,25 +515,6 @@
     <category term="Windows 7" scheme="https://nicksxs.me/tags/Windows-7/"/>
     
     <category term="联想 G400" scheme="https://nicksxs.me/tags/%E8%81%94%E6%83%B3-G400/"/>
-    
-  </entry>
-  
-  <entry>
-    <title>记一个gitea推送失败的问题</title>
-    <link href="https://nicksxs.me/2026/07/19/%E8%AE%B0%E4%B8%80%E4%B8%AAgiea%E6%8E%A8%E9%80%81%E5%A4%B1%E8%B4%A5%E7%9A%84%E9%97%AE%E9%A2%98/"/>
-    <id>https://nicksxs.me/2026/07/19/%E8%AE%B0%E4%B8%80%E4%B8%AAgiea%E6%8E%A8%E9%80%81%E5%A4%B1%E8%B4%A5%E7%9A%84%E9%97%AE%E9%A2%98/</id>
-    <published>2026-07-19T12:53:14.000Z</published>
-    <updated>2026-07-19T12:53:14.000Z</updated>
-    
-    
-    <summary type="html">我的博客的推送一份是在github 作为github page，另一份是在自建的gitea上面 上周突然就出现推送失败了 在gpt5.5老师的指导下一顿查gitea服务器的日志也没查出来原因 一开始说是可以尝试从https切换到ssh形式也没起作用 服务端日志也没有用的 然后这…</summary>
-    
-    
-    
-    <category term="git" scheme="https://nicksxs.me/categories/git/"/>
-    
-    
-    <category term="git" scheme="https://nicksxs.me/tags/git/"/>
     
   </entry>
   
