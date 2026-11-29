@@ -116,11 +116,11 @@
     
     <category term="CUDA" scheme="https://nicksxs.me/tags/CUDA/"/>
     
+    <category term="llama.cpp" scheme="https://nicksxs.me/tags/llama-cpp/"/>
+    
     <category term="推理优化" scheme="https://nicksxs.me/tags/%E6%8E%A8%E7%90%86%E4%BC%98%E5%8C%96/"/>
     
     <category term="GGUF" scheme="https://nicksxs.me/tags/GGUF/"/>
-    
-    <category term="llama.cpp" scheme="https://nicksxs.me/tags/llama-cpp/"/>
     
   </entry>
   
@@ -374,9 +374,9 @@
     
     <category term="LLM" scheme="https://nicksxs.me/tags/LLM/"/>
     
-    <category term="CUDA" scheme="https://nicksxs.me/tags/CUDA/"/>
-    
     <category term="FreeToken" scheme="https://nicksxs.me/tags/FreeToken/"/>
+    
+    <category term="CUDA" scheme="https://nicksxs.me/tags/CUDA/"/>
     
     <category term="本地大模型" scheme="https://nicksxs.me/tags/%E6%9C%AC%E5%9C%B0%E5%A4%A7%E6%A8%A1%E5%9E%8B/"/>
     
@@ -430,9 +430,9 @@
     
     <category term="LLM" scheme="https://nicksxs.me/tags/LLM/"/>
     
-    <category term="llama.cpp" scheme="https://nicksxs.me/tags/llama-cpp/"/>
-    
     <category term="FreeToken" scheme="https://nicksxs.me/tags/FreeToken/"/>
+    
+    <category term="llama.cpp" scheme="https://nicksxs.me/tags/llama-cpp/"/>
     
   </entry>
   

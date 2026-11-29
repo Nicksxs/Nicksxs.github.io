@@ -38,7 +38,7 @@
   </url>
   
   <url>
-    <loc>https://nicksxs.me/cs329z/lessons/16-swe-bench/index.html</loc>
+    <loc>https://nicksxs.me/cs329z/lessons/18-coding-agents/index.html</loc>
     
     <lastmod>2026-11-24</lastmod>
     
@@ -56,7 +56,7 @@
   </url>
   
   <url>
-    <loc>https://nicksxs.me/cs329z/lessons/18-coding-agents/index.html</loc>
+    <loc>https://nicksxs.me/cs329z/lessons/16-swe-bench/index.html</loc>
     
     <lastmod>2026-11-24</lastmod>
     
@@ -74,7 +74,7 @@
   </url>
   
   <url>
-    <loc>https://nicksxs.me/cs329z/lessons/13-benchmark-design/index.html</loc>
+    <loc>https://nicksxs.me/cs329z/lessons/15-llm-judge/index.html</loc>
     
     <lastmod>2026-11-24</lastmod>
     
@@ -83,7 +83,7 @@
   </url>
   
   <url>
-    <loc>https://nicksxs.me/cs329z/lessons/15-llm-judge/index.html</loc>
+    <loc>https://nicksxs.me/cs329z/lessons/13-benchmark-design/index.html</loc>
     
     <lastmod>2026-11-24</lastmod>
     
@@ -101,6 +101,15 @@
   </url>
   
   <url>
+    <loc>https://nicksxs.me/cs329z/lessons/10-terminal-bench/index.html</loc>
+    
+    <lastmod>2026-11-24</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
     <loc>https://nicksxs.me/cs329z/lessons/11-agent-data/index.html</loc>
     
     <lastmod>2026-11-24</lastmod>
@@ -110,7 +119,7 @@
   </url>
   
   <url>
-    <loc>https://nicksxs.me/cs329z/lessons/10-terminal-bench/index.html</loc>
+    <loc>https://nicksxs.me/cs329z/lessons/09-optimization/index.html</loc>
     
     <lastmod>2026-11-24</lastmod>
     
@@ -129,15 +138,6 @@
   
   <url>
     <loc>https://nicksxs.me/cs329z/lessons/08-multi-agent/index.html</loc>
-    
-    <lastmod>2026-11-24</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
-    <loc>https://nicksxs.me/cs329z/lessons/09-optimization/index.html</loc>
     
     <lastmod>2026-11-24</lastmod>
     
