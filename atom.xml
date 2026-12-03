@@ -17,14 +17,14 @@
   <generator uri="https://hexo.io/">Hexo</generator>
   
   <entry>
-    <title>PageIndex、向量 RAG 和 BM25：三种文档检索思路有什么区别</title>
+    <title>PageIndex、向量检索和 BM25，分别适合查什么？</title>
     <link href="https://nicksxs.me/2026/11/29/PageIndex-%E6%99%AE%E9%80%9A%E5%90%91%E9%87%8FRAG%E4%B8%8EBM25-%E4%B8%89%E7%A7%8D%E6%96%87%E6%A1%A3%E6%A3%80%E7%B4%A2%E6%80%9D%E8%B7%AF%E6%9C%89%E4%BB%80%E4%B9%88%E5%8C%BA%E5%88%AB/"/>
     <id>https://nicksxs.me/2026/11/29/PageIndex-%E6%99%AE%E9%80%9A%E5%90%91%E9%87%8FRAG%E4%B8%8EBM25-%E4%B8%89%E7%A7%8D%E6%96%87%E6%A1%A3%E6%A3%80%E7%B4%A2%E6%80%9D%E8%B7%AF%E6%9C%89%E4%BB%80%E4%B9%88%E5%8C%BA%E5%88%AB/</id>
     <published>2026-11-29T14:50:00.000Z</published>
     <updated>2026-11-29T14:50:00.000Z</updated>
     
     
-    <summary type="html">拆解 BM25、普通向量 RAG 和 PageIndex 的工作原理、适用边界与代价，并说明在工程里如何根据文档规模和查询类型做选型或组合。</summary>
+    <summary type="html">用一本示意手册里的错误码、同义问法和超时例外，说明 BM25、向量检索和 PageIndex 各自在找什么，并给出用证据页验收的办法。</summary>
     
     
     
@@ -116,11 +116,11 @@
     
     <category term="CUDA" scheme="https://nicksxs.me/tags/CUDA/"/>
     
-    <category term="llama.cpp" scheme="https://nicksxs.me/tags/llama-cpp/"/>
-    
     <category term="推理优化" scheme="https://nicksxs.me/tags/%E6%8E%A8%E7%90%86%E4%BC%98%E5%8C%96/"/>
     
     <category term="GGUF" scheme="https://nicksxs.me/tags/GGUF/"/>
+    
+    <category term="llama.cpp" scheme="https://nicksxs.me/tags/llama-cpp/"/>
     
   </entry>
   
@@ -374,9 +374,9 @@
     
     <category term="LLM" scheme="https://nicksxs.me/tags/LLM/"/>
     
-    <category term="FreeToken" scheme="https://nicksxs.me/tags/FreeToken/"/>
-    
     <category term="CUDA" scheme="https://nicksxs.me/tags/CUDA/"/>
+    
+    <category term="FreeToken" scheme="https://nicksxs.me/tags/FreeToken/"/>
     
     <category term="本地大模型" scheme="https://nicksxs.me/tags/%E6%9C%AC%E5%9C%B0%E5%A4%A7%E6%A8%A1%E5%9E%8B/"/>
     
@@ -430,9 +430,9 @@
     
     <category term="LLM" scheme="https://nicksxs.me/tags/LLM/"/>
     
-    <category term="FreeToken" scheme="https://nicksxs.me/tags/FreeToken/"/>
-    
     <category term="llama.cpp" scheme="https://nicksxs.me/tags/llama-cpp/"/>
+    
+    <category term="FreeToken" scheme="https://nicksxs.me/tags/FreeToken/"/>
     
   </entry>
   
