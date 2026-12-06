@@ -6,7 +6,7 @@
   <link href="https://nicksxs.me/atom.xml" rel="self"/>
   
   <link href="https://nicksxs.me/"/>
-  <updated>2026-11-29T14:50:00.000Z</updated>
+  <updated>2026-12-06T13:20:00.000Z</updated>
   <id>https://nicksxs.me/</id>
   
   <author>
@@ -15,6 +15,33 @@
   </author>
   
   <generator uri="https://hexo.io/">Hexo</generator>
+  
+  <entry>
+    <title>RTX 3060 6GB 笔记本实测 Qwen4-35B-A3B：两轮显存调优、真实小坑与 64K 估算</title>
+    <link href="https://nicksxs.me/2026/12/06/RTX3060-6GB%E6%98%BE%E5%AD%98%E5%AE%9E%E6%B5%8B-Qwen4-35B-A3B/"/>
+    <id>https://nicksxs.me/2026/12/06/RTX3060-6GB%E6%98%BE%E5%AD%98%E5%AE%9E%E6%B5%8B-Qwen4-35B-A3B/</id>
+    <published>2026-12-06T13:20:00.000Z</published>
+    <updated>2026-12-06T13:20:00.000Z</updated>
+    
+    
+    <summary type="html">在 RTX 3060 Laptop 6GB + 32GB 内存上实测 Qwen4-35B-A3B（UD-IQ4_XS，4-bit），对比 40 层专家全放 CPU 与前 5 层拉回 GPU 两轮监控和三道考题表现，记录 JSON 单反斜杠转义问题、电商规则冲突加测结果，以及 64K 上下文和接入 Pi Agent 的参考配置。</summary>
+    
+    
+    
+    <category term="LLM" scheme="https://nicksxs.me/categories/LLM/"/>
+    
+    
+    <category term="LLM" scheme="https://nicksxs.me/tags/LLM/"/>
+    
+    <category term="llama.cpp" scheme="https://nicksxs.me/tags/llama-cpp/"/>
+    
+    <category term="本地大模型" scheme="https://nicksxs.me/tags/%E6%9C%AC%E5%9C%B0%E5%A4%A7%E6%A8%A1%E5%9E%8B/"/>
+    
+    <category term="Qwen4" scheme="https://nicksxs.me/tags/Qwen4/"/>
+    
+    <category term="RTX 3060" scheme="https://nicksxs.me/tags/RTX-3060/"/>
+    
+  </entry>
   
   <entry>
     <title>PageIndex、向量检索和 BM25，分别适合查什么？</title>
@@ -60,13 +87,13 @@
     
     <category term="Codex" scheme="https://nicksxs.me/tags/Codex/"/>
     
-    <category term="Antigravity" scheme="https://nicksxs.me/tags/Antigravity/"/>
-    
-    <category term="ACP" scheme="https://nicksxs.me/tags/ACP/"/>
-    
     <category term="Node.js" scheme="https://nicksxs.me/tags/Node-js/"/>
     
     <category term="PWA" scheme="https://nicksxs.me/tags/PWA/"/>
+    
+    <category term="Antigravity" scheme="https://nicksxs.me/tags/Antigravity/"/>
+    
+    <category term="ACP" scheme="https://nicksxs.me/tags/ACP/"/>
     
   </entry>
   
@@ -490,31 +517,6 @@
     
     
     <category term="小技巧" scheme="https://nicksxs.me/tags/%E5%B0%8F%E6%8A%80%E5%B7%A7/"/>
-    
-  </entry>
-  
-  <entry>
-    <title>联想 G400 安装 Windows 7 折腾记录</title>
-    <link href="https://nicksxs.me/2026/07/26/%E8%81%94%E6%83%B3-G400-%E5%AE%89%E8%A3%85-Windows-7/"/>
-    <id>https://nicksxs.me/2026/07/26/%E8%81%94%E6%83%B3-G400-%E5%AE%89%E8%A3%85-Windows-7/</id>
-    <published>2026-07-26T14:00:00.000Z</published>
-    <updated>2026-07-26T14:00:00.000Z</updated>
-    
-    
-    <summary type="html">最近给一台联想 G400 重装 Windows 7。本来以为只是做个启动盘、装好系统就结束了，实际操作时却遇到了驱动缺失、旧版 IE 无法打开部分网站、Windows Update 报错，以及显卡驱动依赖.NET Framework 等一连串问题。</summary>
-    
-    
-    
-    <category term="Windows" scheme="https://nicksxs.me/categories/Windows/"/>
-    
-    <category term="小技巧" scheme="https://nicksxs.me/categories/Windows/%E5%B0%8F%E6%8A%80%E5%B7%A7/"/>
-    
-    
-    <category term="Windows" scheme="https://nicksxs.me/tags/Windows/"/>
-    
-    <category term="Windows 7" scheme="https://nicksxs.me/tags/Windows-7/"/>
-    
-    <category term="联想 G400" scheme="https://nicksxs.me/tags/%E8%81%94%E6%83%B3-G400/"/>
     
   </entry>
   
