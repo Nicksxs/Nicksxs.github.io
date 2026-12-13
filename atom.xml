@@ -6,7 +6,7 @@
   <link href="https://nicksxs.me/atom.xml" rel="self"/>
   
   <link href="https://nicksxs.me/"/>
-  <updated>2026-12-06T13:20:00.000Z</updated>
+  <updated>2026-12-13T14:36:27.000Z</updated>
   <id>https://nicksxs.me/</id>
   
   <author>
@@ -15,6 +15,29 @@
   </author>
   
   <generator uri="https://hexo.io/">Hexo</generator>
+  
+  <entry>
+    <title>Multi Agent 怎么取舍：从单 Agent 的瓶颈讲到拆分后的工程问题</title>
+    <link href="https://nicksxs.me/2026/12/13/Multi-Agent-%E6%80%8E%E4%B9%88%E5%8F%96%E8%88%8D-%E4%BB%8E%E5%8D%95Agent%E7%93%B6%E9%A2%88%E5%88%B0%E6%8B%86%E5%88%86%E5%90%8E%E7%9A%84%E5%B7%A5%E7%A8%8B%E9%97%AE%E9%A2%98/"/>
+    <id>https://nicksxs.me/2026/12/13/Multi-Agent-%E6%80%8E%E4%B9%88%E5%8F%96%E8%88%8D-%E4%BB%8E%E5%8D%95Agent%E7%93%B6%E9%A2%88%E5%88%B0%E6%8B%86%E5%88%86%E5%90%8E%E7%9A%84%E5%B7%A5%E7%A8%8B%E9%97%AE%E9%A2%98/</id>
+    <published>2026-12-13T14:36:27.000Z</published>
+    <updated>2026-12-13T14:36:27.000Z</updated>
+    
+    
+    <summary type="html">整理多 Agent 和单 Agent 的区别、成本和适用条件，拆分之后的通信、终止、纠错和评估问题，并用车载 personal agent 和意图识别加速路径举例。</summary>
+    
+    
+    
+    <category term="LLM" scheme="https://nicksxs.me/categories/LLM/"/>
+    
+    
+    <category term="LLM" scheme="https://nicksxs.me/tags/LLM/"/>
+    
+    <category term="Agent" scheme="https://nicksxs.me/tags/Agent/"/>
+    
+    <category term="Multi Agent" scheme="https://nicksxs.me/tags/Multi-Agent/"/>
+    
+  </entry>
   
   <entry>
     <title>RTX 3060 6GB 笔记本实测 Qwen4-35B-A3B：两轮显存调优、真实小坑与 64K 估算</title>
@@ -87,13 +110,13 @@
     
     <category term="Codex" scheme="https://nicksxs.me/tags/Codex/"/>
     
-    <category term="Node.js" scheme="https://nicksxs.me/tags/Node-js/"/>
-    
-    <category term="PWA" scheme="https://nicksxs.me/tags/PWA/"/>
-    
     <category term="Antigravity" scheme="https://nicksxs.me/tags/Antigravity/"/>
     
     <category term="ACP" scheme="https://nicksxs.me/tags/ACP/"/>
+    
+    <category term="Node.js" scheme="https://nicksxs.me/tags/Node-js/"/>
+    
+    <category term="PWA" scheme="https://nicksxs.me/tags/PWA/"/>
     
   </entry>
   
@@ -498,25 +521,6 @@
     
     
     <category term="LLM" scheme="https://nicksxs.me/tags/LLM/"/>
-    
-  </entry>
-  
-  <entry>
-    <title>如何在命令行中输出进度条</title>
-    <link href="https://nicksxs.me/2026/08/02/%E5%A6%82%E4%BD%95%E5%9C%A8%E5%91%BD%E4%BB%A4%E8%A1%8C%E4%B8%AD%E8%BE%93%E5%87%BA%E8%BF%9B%E5%BA%A6%E6%9D%A1/"/>
-    <id>https://nicksxs.me/2026/08/02/%E5%A6%82%E4%BD%95%E5%9C%A8%E5%91%BD%E4%BB%A4%E8%A1%8C%E4%B8%AD%E8%BE%93%E5%87%BA%E8%BF%9B%E5%BA%A6%E6%9D%A1/</id>
-    <published>2026-08-02T13:26:43.000Z</published>
-    <updated>2026-08-02T13:26:43.000Z</updated>
-    
-    
-    <summary type="html">之前就比较好奇，命令行一般输出都是往后追加，好像不知道怎么做覆盖更新，但是很多比较厉害的shell脚本都有那种进度条，甚至整个重绘 所以就来看下，怎么在命令行里输出个会变的进度条， 比如我在命令行中输出两行 最简单就是这样子，那如果想把111改成222呢 我们发现&quot;&#92;n&quot;是换行…</summary>
-    
-    
-    
-    <category term="小技巧" scheme="https://nicksxs.me/categories/%E5%B0%8F%E6%8A%80%E5%B7%A7/"/>
-    
-    
-    <category term="小技巧" scheme="https://nicksxs.me/tags/%E5%B0%8F%E6%8A%80%E5%B7%A7/"/>
     
   </entry>
   

@@ -1,0 +1,91 @@
+# 论文视频｜精读一篇 Agent 论文并做一次可核查扩展
+
+读到论文说「自动评分更接近人类判断」时，可以先找一条评测输入，看看它经过哪些检查，最后怎样得分。准备论文视频也可以从这条输入讲起。让同学先跟着你走完整个过程，再拿出结果表，说明哪些比较支持作者的结论。最后换一个条件，看看还能观察到什么，把它变成自己的扩展实验。
+
+## 先确认这篇论文适合做课堂任务
+
+Stanford 要求选一篇近期的 Agent 研究，论文里要有方法和评估。正式会议和期刊论文都可以，题单也接受有人实际采用或继续研究的 arXiv 预印本。博客、产品公告和综述需要课程组同意。题单没有规定统一的发表日期下限，拿不准时问助教。 [Stanford Paper Video 题单](https://web.stanford.edu/class/cs329z/assignments/paper_video.pdf)
+
+接着查这篇论文有没有在 2026 年 10 月 19 日或之前的课上出现过。必读、选读和课堂点名讨论都算，可以同时查课表、课件和录像。后续讲次的阅读材料可以列为候选，再核对其他条件。提前备两篇，每篇先记下要解释的方法、最能说明问题的一张表和一个自己能尝试的扩展。做不了原论文的大规模实验，还可以手工跟一条公开的运行轨迹。下面用第 15 讲列出的 AutoMetrics 示范怎么读论文和设计小扩展。 [Stanford 官方课表与第 15 讲阅读清单](https://cs329z.stanford.edu/) · [AutoMetrics 原论文](https://arxiv.org/abs/2512.17267)
+
+## 把论文读成一张证据表
+
+AutoMetrics 要解决的问题是，手里只有少量人工评分时，怎么用它们来设计自动评分。比如几份旅游计划已经由人打过分，下一批希望由程序打分。你可以先分别问，计划有没有满足用户要求，建议是否实际可行，这些检查和人给的总分各有多接近。
+
+论文图 2 把流程画成四步。模型根据任务生成候选评分标准，系统把这些候选和 `MetricBank` 里的现成指标一起筛选。接着用筛选后的指标给带人评的训练样本打分，用偏最小二乘回归拟合权重，把多项指标的分数合成一个预测值。最后报告用了哪些指标、权重和与人评的相关程度。自己画这张图时，顺手在每个箭头旁写清楚传的东西，例如任务说明、候选指标、指标分数或人评标签。 [AutoMetrics 原论文第 3 节](https://arxiv.org/html/2512.17267v1)
+
+读到实验结果，再把支持每条判断的位置记下来。论文用 Kendall 的 `τ` 衡量自动分数排出的顺序与人评顺序有多一致。表 2 有一行可以细读。在 CoGym 旅行规划任务、GPT-4o-mini 设置下，AutoMetrics 的 `τ` 点估计为 −0.034，单独用模型裁判是 0.199。把这一列和表现较好的任务列放在一起看，再说清自己引用的是哪个任务、模型和指标，避免用一个效果好的数概括全文。 [AutoMetrics 原论文](https://arxiv.org/abs/2512.17267) · [论文表 2](https://arxiv.org/html/2512.17267v1)
+
+| 录制前要写下的内容 | 读 AutoMetrics 时可以怎么记 |
+| --- | --- |
+| 问题和动机 | 给一类新任务设计评分，手里只有少量人评，想让以后更多结果可以自动评。 |
+| 方法 | 区分生成的评分标准、现成指标库和拿去拟合权重的样本。 |
+| 证据 | 记下一行实验表的任务、基础模型、基线、评价口径及结果。 |
+| 适用边界 | 查换任务后哪些指标得重新校准，再看平均结果会掩盖哪些具体错误。 |
+| 课程联系 | 对照第 15 讲，标出代码检查、模型裁判和人工标签各自负责什么。 |
+
+带着这张表，可以追一个自己能验证的问题。假如开发样本刚好没有出现某类严重错误，一套和人工标签很一致的规则，遇上这种错误时还能不能识别？下面只练论文流程里「参考人评选规则，再用新数据检验」这一段。 [第 15 讲｜模型裁判与人工校准](https://nicksxs.me/cs329z/lessons/15-llm-judge/)
+
+## 做一个能复跑的扩展
+
+用设备借用助手做例子。想检查回复能不能发给用户，先记录两项容易核对的事实。一项看它有没有答对可借状态，一项看它引用的记录能不能支撑答复。然后给每条虚构样本写出「可以发送」或「应该拦下」的预期标签。先看 `D2`。答复把可借状态说对了，但引用错了，所以第一个信号为真，第二个信号和最后的预期标签都是假。
+
+用 `dev` 里的 4 条样本选择规则。三条候选分别是只看结论、只看引用、两项都满足。选好后，用同一条规则检查 `holdout` 里另 4 条样本。教学例子把各项判断提前写进表里，代码只数每条规则和预期标签不一致的次数。论文真正做了指标生成、检索和回归拟合，录视频时可以用图 2 说明这几步，再切到这个容易复跑的版本。
+
+~~~python
+# Each row is: id, correct decision, grounded citation, acceptable response.
+dev = [
+    ("D1", True, True, True),
+    ("D2", True, False, False),
+    ("D3", False, True, False),
+    ("D4", False, False, False),
+]
+holdout = [
+    ("H1", True, True, True),
+    ("H2", True, False, False),
+    ("H3", False, True, False),
+    ("H4", True, True, False),
+]
+rules = {
+    "decision": lambda correct, grounded: correct,
+    "citation": lambda correct, grounded: grounded,
+    "both": lambda correct, grounded: correct and grounded,
+}
+
+
+def disagreements(rule, rows):
+    return [
+        uid
+        for uid, correct, grounded, acceptable in rows
+        if rule(correct, grounded) != acceptable
+    ]
+
+
+errors = {name: disagreements(rule, dev) for name, rule in rules.items()}
+assert errors == {"decision": ["D2"], "citation": ["D3"], "both": []}
+selected = min(errors, key=lambda name: len(errors[name]))
+assert selected == "both"
+misses = disagreements(rules[selected], holdout)
+assert misses == ["H4"]
+for name, failures in errors.items():
+    print(name, "dev", len(dev) - len(failures), "/", len(dev))
+print(selected, "holdout", len(holdout) - len(misses), "/", len(holdout), *misses)
+~~~
+
+开发集上，两条单项规则都对了 3 条，要求两项全过的规则对了 4 条。固定后面这条规则再评保留集，只对了 3 条。漏掉的是 `H4`。它把可借状态答对了，也给了准确的引用，却在答复中附上另一个借用者的私人备注，预期标签应当拦下。回到代码看，两个信号都没检查答复中那些资料能不能让当前用户看。
+
+想继续做下去，可以加入一条披露权限检查，把 `H4` 留作回归，再单独准备没看过的保留样本，测新增规则会不会误拦可以正常公开的回复。视频里展示 `H4` 那一行和规则里缺了什么，观众可以亲自核对。这里的分数只来自 8 条教学样本，用来观察选规则时漏掉的情形。论文比较指标与人评的一致程度，用的是排序相关性，回到原实验表才能核对论文结果。 [AutoMetrics 原论文](https://arxiv.org/abs/2512.17267) · [第 17 讲｜检查披露内容与接收者](https://nicksxs.me/cs329z/lessons/17-safety/)
+
+自己选的论文如果没发布代码，也可以跟一条公开轨迹。先根据初始状态写下你预测的下一步，再打开工具结果看实际发生了什么。尝试复现没成功时，把最早出错的命令、依赖版本和已经核实的前置条件留好。视频里展示实际做到了哪一步，以及这次尝试让你多知道了什么。 [Stanford Paper Video 题单第 3 节](https://web.stanford.edu/class/cs329z/assignments/paper_video.pdf)
+
+## 用 10–15 分钟说清证据与判断
+
+按 12 分钟来排，可以用第一分钟展示论文全名、作者、发表场合、年份和链接。用 3 分钟画出输入经过哪些环节、作者怎样对照、哪张表支持你的概括。接下来 3 分钟讲自己的批评，例如方法换一种输入后可能漏掉什么，并连到至少一个明确的 CS329Z 主题。最后用 5 分钟展示自己做的扩展、实际观察到的结果、一两点工程经验和一个后续问题。时间可以调整，题单要求成片在 10–15 分钟内。 [Stanford Paper Video 题单第 3 节](https://web.stanford.edu/class/cs329z/assignments/paper_video.pdf)
+
+视频占课程总成绩 10%，两份同伴评审另占 5%。视频本身按 70 分评分，选题与讲解、独立批评、扩展各占 20 分，表达与格式占 10 分。试录一小段，听听声音，再按正常播放尺寸检查屏幕上的字。可以用自己制作的幻灯片、白板、实操录屏或出镜讲解，引用论文原图时注明出处。扩展用过的代码和结果随材料提交。 [Stanford Paper Video 题单](https://web.stanford.edu/class/cs329z/assignments/paper_video.pdf)
+
+## 按题单安排 AI 使用和提交
+
+课堂允许用 AI 帮忙读论文、讨论选题、排查扩展代码和反馈初稿。正式视频的幻灯片、讲稿、分析及旁白都由学生自己完成，题单明确禁止用 AI 制作幻灯片。上面的阅读表和脚本供自学练习。做课堂作业时，准备好解释自己的分析和视频里的材料。 [Stanford Paper Video 题单第 1–2 节](https://web.stanford.edu/class/cs329z/assignments/paper_video.pdf)
+
+2026 年秋季课表列出视频截止时间为 11 月 13 日 23:59，两份同伴视频评审在 11 月 30 日 23:59 截止，均为太平洋时间。上传到 YouTube 后设为「不公开列出」（Unlisted），给平台留出处理时间，再退出登录，用隐私窗口确认能播放。将链接和实际使用的幻灯片（优先 PDF）、笔记、讲稿、代码及演示产物提交到 Gradescope。截止前可重交，以最后一次为准，之后保留原链接。对上传有顾虑时，在截止前和课程组商量。录屏和实验材料也可以留着，继续练习 [期末项目的报告与演示](https://nicksxs.me/cs329z/lessons/20-project-demo/)。 [Stanford 官方课表](https://cs329z.stanford.edu/) · [Paper Video 提交说明](https://web.stanford.edu/class/cs329z/assignments/paper_video.pdf)

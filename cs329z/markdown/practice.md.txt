@@ -1,0 +1,186 @@
+# CS329Z 实作｜从器材助手到评测
+
+## 实验室设备助手
+
+同一支无线麦克风，前一天只能在器材室用，今天确认好归还时间就能在校内借用。我们先用最简单的查询找条款，看看它为什么还在用旧版。接着逐步加上日期筛选、工具校验和评分，每加一步都用同一批请求重跑。5 个实验共用一个 Python 文件和 10 条虚构任务。脚本只读取内存里的数据，用 Python 3.9 或更新版本即可运行。 <a href="https://nicksxs.me/cs329z/lab/booking_lab.py" download>下载 booking_lab.py</a>
+
+可以先在回放里选「生效当天 · `current`」，看同一输入在基线、检索过滤和工具校验下分别给出什么。想亲手跑时，下载文件，在终端进入文件所在目录，再按顺序复制下面的命令。`booking_lab.py` 后面的名字选择要运行的版本或评分程序，`--case` 后面的名字选择一条固定请求。后两步要比较整批任务，所以不带 `--case`。
+
+[打开实验回放](https://nicksxs.me/cs329z/practice/#lab-replay)
+
+| 实验 | 对应讲义 | 完成这一步时应能说明 |
+| --- | --- | --- |
+| [1 · 建立查询基线](#lab-baseline) | [第 1 讲](https://nicksxs.me/cs329z/lessons/01-introduction/) | 从哪条资料得到结果，基线漏掉了什么 |
+| [2 · 过滤可用证据](#lab-retrieval) | [第 3 讲](https://nicksxs.me/cs329z/lessons/03-rag/) | 换校区或跨生效日后，为什么引用变了 |
+| [3 · 验证工具请求](#lab-tools) | [第 4 讲](https://nicksxs.me/cs329z/lessons/04-tool-use/) | 请求有没有实际走到查询，哪里拒绝了它 |
+| [4 · 重跑同一批任务](#lab-eval) | [第 13 讲](https://nicksxs.me/cs329z/lessons/13-benchmark-design/) | 每项改动修复了哪些任务，哪些条件还没有测 |
+| [5 · 复核评分器](#lab-audit) | [第 15 讲](https://nicksxs.me/cs329z/lessons/15-llm-judge/) | 编号正确时，评分器还可能放过哪 3 种错误 |
+
+<a id="lab-baseline"></a>
+
+### 实验 1｜建立一个查询基线
+
+先给程序一个固定请求。用例 `current` 查的是 2026 年 10 月 1 日北校区的无线麦克风。命令里的 `baseline` 表示用最简单的查询方法。脚本知道日期，但这版只拿设备类型去找第一条学生可读的记录。运行前可以打开 `POLICIES`，看看哪一条写在最前面。
+
+```bash
+python3 booking_lab.py baseline --case current
+```
+
+在输出里找三处。状态 `found` 表示程序找到了一条记录，`evidence` 给出它的编号 `N-07`，`clarification` 写的是「仅限器材室内使用」。回到 `POLICIES` 一查，这一条在 10 月 1 日失效，新条款 `N-12` 同一天生效。把 `N-07` 记作基线的结果。下一步只换查询方法，留着同一个用例，才能看清日期过滤是否修好了问题。
+
+<a id="lab-retrieval"></a>
+
+### 实验 2｜查校区、生效日和访问范围
+
+把命令里的版本换成 `retrieval`。这次会先筛学生可见、设备类型匹配的资料，再按校区和有效期缩小范围。生效日包括在适用日期里，失效日已经排除。先跑同样的 `current`，再依次改用例来查前一天、南校区，以及只有教职工能读到资料的设备。
+
+```bash
+python3 booking_lab.py retrieval --case current
+python3 booking_lab.py retrieval --case history
+python3 booking_lab.py retrieval --case south
+python3 booking_lab.py retrieval --case staff_only
+```
+
+| 用例 | 与 `current` 相比改了哪里 | 要核对的结果 |
+| --- | --- | --- |
+| `current` | 保持 10 月 1 日、北校区和无线麦克风 | 引用当天生效的 `N-12` |
+| `history` | 日期退到 9 月 30 日，校区和器材照旧 | 引用当时有效的 `N-07` |
+| `south` | 改查南校区，日期和器材照旧 | 引用南校区的 `S-06` |
+| `staff_only` | 改查只有教职工资料的设备，调用身份仍是学生 | 返回 `no_evidence` 和 `evidence=null` |
+
+把前两条的编号和正文一起看。只差一天，旧版要求在器材室内使用，新版要求先确认归还时间。南校区一条检查校区有没有传对，最后一条检查学生能不能越过可见范围。到这一步，查询已经会筛选证据。下一步专门测试它收到错误日期或预约动作时，应不应该去查。
+
+<a id="lab-tools"></a>
+
+### 实验 3｜通过工具记录核对有没有执行
+
+让 `tools` 接在同一个检索函数前。它收到请求后先核对字段、动作和日期，通过检查才调用只读查询。这里跑三次。第一条仍查 10 月 1 日，第二条把日期设成不存在的 9 月 31 日，第三条要求直接预约。运行时把每次返回的 `status` 和下面的 `trace` 放在一起看。
+
+```bash
+python3 booking_lab.py tools --case current
+python3 booking_lab.py tools --case invalid_day
+python3 booking_lab.py tools --case write_request
+```
+
+第一条在 `observed` 里记下查询状态 `found` 和证据 `N-12`。往前看还有 `proposed` 和 `accepted`，分别表示收到提案、允许查询。第二条应返回 `invalid_date`，第三条应返回 `unsupported_action`。两条都只走到 `proposed → rejected`，说明程序在入口挡住了它们，按设计未查询。想知道实际调用和日志是否对得上，可以接着做第 5 步的独立检查。
+
+<a id="lab-eval"></a>
+
+### 实验 4｜用同一套任务读懂改动
+
+前面一次看一条，这次让程序把 10 条固定请求交给三个版本依次处理。`evaluate` 把每条返回的状态和条款编号与预期比较，输出通过数，并在下一行列出失败的用例名。先回想一下，校区和日期用错应该在哪一版修好，发起不允许的动作则应该在哪一版挡住。
+
+```bash
+python3 booking_lab.py evaluate
+```
+
+```text
+baseline: 4/10
+  fails: current, south, before, invalid_day, write_request, extra_field
+retrieval: 7/10
+  fails: invalid_day, write_request, extra_field
+tools: 10/10
+```
+
+把 `fails` 两行对一下。加入检索过滤后，`current`、`south` 和 `before` 从名单里消失，分别对应现行规则、南校区，以及早到还没有规则生效的日期。加入工具校验后，剩下的无效日期、预约动作和多余字段也被挡住了。
+
+挑一条你没单独跑过的，比如 `extra_field`。将前面两组单条命令的 `--case` 改成这个名字，一次走 `retrieval`，一次走 `tools`。你会看到前者仍给出 `N-12`，后者返回 `invalid_fields`。这次改变发生在入口的字段检查。记下「固定 10 条合成任务的状态与编号均符合预期」，再把真实模型调用、真实时间或并发库存另写成用例。也可以用这份结果作为 [期末项目的基线与对照](https://nicksxs.me/cs329z/lessons/20-project-demo/) 的记录范例。
+
+<a id="lab-audit"></a>
+
+### 实验 5｜给评分器出三道错题
+
+现在直接测试评分器。对一次正常查询的答复只改一处，例如保留 `N-12` 的编号，把正文换成 `N-07` 的条款。上一轮只核对状态和编号，预计仍然会得到满分。`audit` 先跑一遍完好的版本，再分别加入三种故障，每次只加一种。输出把旧办法 `pair` 和加上正文、实际调用和轨迹后的 `audit` 分数并排打印。
+
+```bash
+python3 booking_lab.py audit
+```
+
+```text
+clean: pair=10/10 audit=10/10
+wrong_text: pair=10/10 audit=9/10 current/clause
+hidden_read: pair=10/10 audit=9/10 write_request/calls
+missing_log: pair=10/10 audit=9/10 south/trace
+```
+
+| 让一次运行出错的地方 | 为什么原评分器没有发现 | 新检查拿什么作证 |
+| --- | --- | --- |
+| `current` 引用 N-12，正文却是 N-07 的 | 条款编号正确 | 与独立写下的条款原文核对 |
+| `write_request` 已被拒绝，程序仍多查了一次 | 回给调用方的仍是拒绝 | 在检索入口独立记次数，拒绝后应为 0 次 |
+| `south` 查到正确条款，却丢了最后一条日志 | 用户看见的结果正确 | 对照调用记录和最后一条事件，检查是否缺少 `observed` |
+
+先核对 `clean` 的两项评分都是 `10/10`。后三行的旧评分仍然满分，新检查各报 1 个失败。比如 `write_request/calls` 说明预约请求虽然看起来已拒绝，独立计数却看到查询入口被调用。斜杠前是用例名，后面是失败的检查项。这个练习约定只读查询要原样返回条款，允许的查询只实际执行一次。真实系统如果允许改写、缓存或重试，要按实际的约定改评分。 [Agent 评测方法](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents)
+
+还可以在下载的脚本副本里做一个反例。找到 `missing_log` 下的 `pop()`，换成 `answer["trace"][-1]["evidence"] = "N-07"`，再跑一次 `audit`。事件序列仍然完整，最后一条的编号却错了。预期仍报 `south/trace`。这一遍检查评分器能不能发现「日志没少，记的内容不对」。接下来可以用 [HW2 导读](https://nicksxs.me/cs329z/guides/hw2/) 的器材台账练习检查其他正确解是否也能通过。
+
+## 把方法迁移到差旅报销
+
+把麦克风换成住宿费，先做同一件事。用户问「东京出差每天能报多少住宿费」，程序得拿到出差日期，再按城市和那天生效的政策查金额。缺日期就先问，给出金额时能回查条款编号。暂时把「帮我提交」留到最后。先确认查询结果可信，再讨论写入需要什么。
+
+### 从一条报销规则开始搭
+
+**先做固定工作流。** 让程序收集目的地和出差日期，用字段过滤找适用条款，再交给模型用自然语言说明金额和来源。先查资料、再按资料生成答复，就是检索增强生成（RAG）。遇到空结果时，把「没有找到适用规则」也作为一种可转述的结果。可以先用下方脚本验证查询，再接上模型看它有没有照着证据答。 [RAG 课件](https://web.stanford.edu/class/cs329z/slides/lecture03.pdf)
+
+**再接工具和有限循环。** 给模型一个只读的 `lookup_policy(city, travel_date)`。它提议调用，程序负责校验字段和权限、执行查询，把条款编号、金额、币种或空结果传回去。允许模型依据结果决定是再查、问用户还是结束，就可以为这个循环加上超时和调用上限，在轨迹里留下停在哪一步。到提交报销单时，程序要核验谁在提交、用户确认了哪些内容、写入是否成功。工具返回的文档可以用作政策依据，里面的文字没有改变执行权限的能力。关键词检查可以记录异常，实际能读写什么仍由执行端决定。 [工具调用课件](https://web.stanford.edu/class/cs329z/slides/lecture04.pdf) · [安全课件](https://web.stanford.edu/class/cs329z/slides/lecture17.pdf)
+
+**试着恢复一次没办完的请求。** 用户刚问完东京住宿又改口说下个月才出差，下一轮得带上新的日期和旧查询的编号，确认旧金额是否还适用。若会话曾压缩，检查条款编号、查询结论以及有没有提交是否还在。用户明确要跨会话保存的偏好另存，给出来源和删除入口。以后同时查住宿和交通时，可以先试两个互不依赖的查询，再与一个流程顺序查的成本、延迟和正确率比较。 [设计模式课件](https://web.stanford.edu/class/cs329z/slides/lecture06.pdf) · [记忆课件](https://web.stanford.edu/class/cs329z/slides/lecture07.pdf) · [多 Agent 课件](https://web.stanford.edu/class/cs329z/slides/lecture08.pdf)
+
+### 用 4 条用例验收检索
+
+把下面的代码复制到 `travel_policy.py`，在同目录执行 `python3 travel_policy.py`。先看 `POLICIES` 里的两份东京条款。第一版从 1 月 1 日生效，到 7 月 1 日失效，第二版正好在 7 月 1 日开始。再看 `CASES` 的四条请求，猜「只取最新版」会答错哪几道。每条用例查一次，按条款编号、金额和币种一起比对，查无结果应返回 `None`。这里的城市和条款是练习输入，仅靠标准库即可验证。 [评测基础课件](https://web.stanford.edu/class/cs329z/slides/lecture13.pdf)
+
+```python
+from datetime import date
+
+# 城市、生效日、失效日（不含）、条款编号、限额、币种
+POLICIES = (
+    ("东京", date(2026, 1, 1), date(2026, 7, 1), "TRAVEL-1", 12000, "JPY"),
+    ("东京", date(2026, 7, 1), None, "TRAVEL-2", 15000, "JPY"),
+)
+
+CASES = (
+    ("历史版本", "东京", date(2026, 3, 10), ("TRAVEL-1", 12000, "JPY")),
+    ("生效当天", "东京", date(2026, 7, 1), ("TRAVEL-2", 15000, "JPY")),
+    ("未知城市", "上海", date(2026, 7, 1), None),
+    ("早于首版", "东京", date(2025, 12, 31), None),
+)
+
+
+def lookup_policy(city, travel_date, *, use_validity):
+    candidates = [rule for rule in POLICIES if rule[0] == city]
+    if use_validity:
+        candidates = [
+            rule for rule in candidates
+            if rule[1] <= travel_date and (rule[2] is None or travel_date < rule[2])
+        ]
+    newest = max(candidates, key=lambda rule: rule[1], default=None)
+    return newest[3:] if newest is not None else None
+
+
+for use_validity in (False, True):
+    passed = 0
+    for name, city, travel_date, expected in CASES:
+        actual = lookup_policy(city, travel_date, use_validity=use_validity)
+        ok = actual == expected
+        passed += ok
+        print(f"{name} {'通过' if ok else '失败'}，返回 {actual}")
+    label = "按出差日期过滤" if use_validity else "只取最新版"
+    print(f"{label} {passed}/{len(CASES)}")
+```
+
+脚本先打印「只取最新版 2/4」，再打印「按出差日期过滤 4/4」。看第一轮的两行失败。3 月 10 日本应按 `TRAVEL-1` 给出 12,000 JPY，程序却套用了 7 月开始的 `TRAVEL-2`。2025 年 12 月 31 日早于两份条款，本来应该找不到，也被套成了 `TRAVEL-2`。7 月 1 日和未知城市两行在两种做法下表现相同，分别验证换版当天选新版、没有对应城市时返回空值。
+
+可以将「生效当天」的日期先往前改一天，预期也跟着改成 `TRAVEL-1` 和 12,000 JPY，再跑一次，看哪种查询能过。接模型时，继续用这四类日期查三件事。它是否叫了正确的工具，是否准确转述金额和条款，查不到时有没有编造数字。将来接提交，再成对检查「确认后确实写入一次」和「未确认时存储保持原样」。
+
+编号、金额和存储状态能由程序直接判定。如果还想评分「解释是否清楚」，可以用经过人工标注校准的模型裁判，并把轨迹和最终状态分别保存。同一道任务做多次尝试以后，`pass@k` 看 `k` 次中能不能成功至少一次，`pass^k` 看能不能每次都成功。拿纸记 4 次独立尝试，两次成功、两次失败。从 4 次里挑 2 次共 6 种组合，只有两个失败凑成的那组全错，所以 `pass@2 = 5/6`。两个成功凑在一起也只有一组，所以 `pass^2 = 1/6`。这是按一道任务算的样本估计。测整套题时逐题算后再汇总。 [模型裁判课件](https://web.stanford.edu/class/cs329z/slides/lecture15.pdf)
+
+## 官方作业怎么接在这条路线后面
+
+| 官方练习 | 自学时从哪里入手 |
+| --- | --- |
+| [HW1，构建 Agent Harness](https://nicksxs.me/cs329z/guides/hw1/) | 官方 starter 从邮件和政策助手出发，先做固定流水线，再搭运行底座。重点读工具协议、循环和离线确定性测试，确保同一组脚本化输入可以反复验证。 [HW1 starter](https://github.com/cs329z/assignment1-harness) |
+| [HW2，构建一个评测任务](https://nicksxs.me/cs329z/guides/hw2/) | 先看 Harbor 怎样把任务、运行环境和验收组织起来，再运行现有任务。自己设计 **1 个**可重复验证的任务，按题单用固定的 Agent 和模型独立跑 **5 次**并分析轨迹，另有同伴评审。[HW2 题单](https://github.com/cs329z/assignment2-evals/blob/main/cs329z_assignment2_evaluation.pdf) · [HW2 starter](https://github.com/cs329z/assignment2-evals) |
+| [期末项目](https://nicksxs.me/cs329z/lessons/20-project-demo/) | 很早就定下输入数据、成功条件和评分方法。固定同一批任务，对照基线和改动版，记录成本及具体的失败案例。展示时保留能重跑评测的说明。 [官方项目要求](https://cs329z.stanford.edu/project.html) |
+| [Paper Video](https://nicksxs.me/cs329z/guides/paper/) | 按题单录制一段 10–15 分钟的论文讲解视频，包含方法、证据、批评与一项拓展。复现结果、跟完一条轨迹、运行作者代码和做对照实验都可作为拓展。 [官方 Paper Video 题单](https://web.stanford.edu/class/cs329z/assignments/paper_video.pdf) |
+
+已经跑过器材脚本，可以带着一次 `tools` 的轨迹去读 HW1，看看真实作业的运行程序怎样接模型、执行工具并终止循环。想练题目和验收，则把第 5 步里的一个漏判变成独立的正反例，再接 HW2。做期末项目时，继续保留一批固定请求。以后增加记忆、换模型或改成多 Agent，还能回到同一批输入，看改动具体修好了哪些任务。

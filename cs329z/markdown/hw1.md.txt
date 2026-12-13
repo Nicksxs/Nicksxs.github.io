@@ -1,0 +1,101 @@
+# HW1｜从确定性测试搭起 Agent Harness
+
+助手回复「我去查一下」，对话就停了。这时先翻一次运行记录，找它有没有真的提出查询，程序有没有调用工具，以及查询结果是否发回模型。HW1 把这层接在模型外面的程序叫作 Harness。作业给你的模型只能收一组消息、返回一段文字。工具怎么告诉它、文字怎么解析、结果怎么送回去、什么时候停止，都要自己来写。
+
+作业分两段。前半段处理邮件，依次做优先级分类、日报、BM25 检索和需要查多封邮件的问答。后半段给虚构公司 Cardinal Energy 搭助手，把前面的邮件能力变成工具，再接入公司文档、终端、上下文整理、跨会话记忆和用户确认。邮件和公司文档是两套独立资料。跑助手时，两边都有可能用到，遇到指向不清的问题也可以追问。第一次做可以先过一条离线测试，再读对应的流水线或对话循环。 [HW1 官方题单](https://github.com/cs329z/assignment1-harness/blob/main/cs329z_assignment1_harness.pdf) · [Starter README](https://github.com/cs329z/assignment1-harness#readme)
+
+## 先对着一条失败测试读接口
+
+按 README 准备 Python 3.11 或更新版本和 `uv`。从仓库根目录运行下面命令。第一行校验并解包仓库附带的邮件压缩包。第二行只跑优先级分类，是适合先做通的一小段。第三行用来检查下一阶段的工具循环。两组测试默认使用固定输入，可以先在没有模型密钥的情况下做。第一次看到 `NotImplementedError` 是因为 starter 给了接口，具体逻辑还没写。 [官方题单，第 2 节](https://github.com/cs329z/assignment1-harness/blob/main/cs329z_assignment1_harness.pdf#page=2) · [适配器](https://github.com/cs329z/assignment1-harness/blob/main/cs329z_hw1/adapters.py)
+
+```sh
+uv run python data/download.py
+uv run pytest tests/test_priority.py
+uv run pytest tests/test_agent_loop.py
+```
+
+打开 `cs329z_hw1/adapters.py`，先读优先级函数的参数、返回类型和说明，再看测试给它什么输入、期待什么输出。模型包装器 `LM` 只负责接收消息和返回文本。测试可以传一段固定文字，让你核对分类标签和理由。回复明确写「低优先级」时要读出对应类别，空回复或没提到分类的文字要按接口处理，不能自行把它们归到低优先级。
+
+实现和自写模块都放在 `cs329z_hw1/`。评分时课程组会把该包复制到干净的 starter，使用课程组的测试及其提供的文件。留在仓库根目录的自写模块不会随包过去。题单要求自己实现底座，不能用 Agent 或 LLM 框架，也不能往 `pyproject.toml` 加依赖。 [官方题单，第 2 节](https://github.com/cs329z/assignment1-harness/blob/main/cs329z_assignment1_harness.pdf#page=2)
+
+到了工具协议，先做一次写出再读回的检查。让格式化函数写出一个馆藏查询，参数里一处值设成布尔值 `true`，另一处是字符串 `"true"`。解析后工具名、参数值和类型都应该保持准确。再从参数中间截断回复，确认解析结果能识别错误，不会给执行器一条不完整的请求。这个小测试可以先独立于模型运行。 [适配器](https://github.com/cs329z/assignment1-harness/blob/main/cs329z_hw1/adapters.py) · [第 4 讲｜工具调用](https://nicksxs.me/cs329z/lessons/04-tool-use/)
+
+做 Part 1 的多跳问答时，可以自造两封邮件。第一封说巡检由夜班负责，第二封通讯录才写夜班是谁。把第一轮取到的邮件、下一轮搜索词、最终回答引用的邮件编号都记下来。若没找到通讯录，查查询和排序。若两封邮件都给了模型却答错人，再检查模型看到的文字和答案解析。正式题目限制跳数，另留一条始终查不到充分证据的请求，检查抵达上限后返回什么。 [官方题单，第 4.4 节](https://github.com/cs329z/assignment1-harness/blob/main/cs329z_assignment1_harness.pdf#page=9) · [第 3 讲｜RAG](https://nicksxs.me/cs329z/lessons/03-rag/)
+
+Part 2 的 `ScriptedLM` 每次调用只取一条事先写好的回复，再用你实现的格式化适配器生成工具请求。脚本比预计更早用完时，数一下哪次多调用了模型。比如工具内部可能还要生成一份邮件摘要，整理长上下文也可能调用模型，这些辅助调用应走 `config.aux_lm`，没配置时才回退到 `lm`。如果调用次数对，检查工具结果是否出现在下一轮输入中。`transcript` 按顺序保存完整会话，实际送给模型的消息可以整理，以满足上下文预算。 [官方循环测试](https://github.com/cs329z/assignment1-harness/blob/main/tests/test_agent_loop.py) · [会话适配器](https://github.com/cs329z/assignment1-harness/blob/main/cs329z_hw1/adapters.py)
+
+## 离线练习｜两次查询之间发生了什么
+
+现在只保留工具循环，先不接课程代码。博物馆值班员要查 2 号柜的温度。第一个工具读缓存，得到 `stale`，意思是读数过期。第二个读传感器，得到当前读数 `current:21.4`。脚本里每一行的左边写本轮应看到的反馈，右边写拿到反馈后采取的动作。第一轮还没有反馈，填 `None`。保存为 `replay_sensor.py`，运行 `python3 replay_sensor.py` 即可看到结果。
+
+```python
+OBSERVATIONS = {
+    "read_cache": "stale",
+    "read_sensor": "current:21.4",
+}
+
+SCRIPT = [
+    (None, "read_cache"),
+    ("stale", "read_sensor"),
+    ("current:21.4", "finish"),
+]
+
+
+def replay(script, max_turns):
+    replies = iter(script)
+    observation = None
+    calls = []
+    for _ in range(max_turns):
+        reply = next(replies, None)
+        if reply is None:
+            return "script_exhausted", calls, observation
+        expected, action = reply
+        assert observation == expected, (expected, observation)
+        if action == "finish":
+            return "done", calls, observation
+        calls.append(action)
+        observation = OBSERVATIONS[action]
+    return "turn_limit", calls, observation
+
+
+complete = replay(SCRIPT, max_turns=3)
+limited = replay(SCRIPT, max_turns=2)
+exhausted = replay(SCRIPT[:2], max_turns=3)
+assert complete == ("done", ["read_cache", "read_sensor"], "current:21.4")
+assert limited == ("turn_limit", ["read_cache", "read_sensor"], "current:21.4")
+assert exhausted == ("script_exhausted", ["read_cache", "read_sensor"], "current:21.4")
+for status, calls, observation in (complete, limited, exhausted):
+    print(status, " -> ".join(calls), observation)
+```
+
+```text
+done read_cache -> read_sensor current:21.4
+turn_limit read_cache -> read_sensor current:21.4
+script_exhausted read_cache -> read_sensor current:21.4
+```
+
+三次运行都查到了传感器，却结束在不同地方。给足 3 轮且脚本完整时，第三轮提出 `finish`，状态是 `done`。只给 2 轮时，两次查询都已经执行，下一轮没有机会组织最终答复，状态是 `turn_limit`。给 3 轮但只准备两条回复，程序在取第三条时发现脚本耗尽。
+
+再试一个会暴露反馈传递问题的改动，把执行工具后的更新改成 `observation = None`。日志仍记下了第一次查询，但第二轮本应看到 `stale`，因此触发 `AssertionError: ('stale', None)`。正式作业还要处理文本解析、工具错误和用户插话。按接口规定，轮数和 Token 检查都在调用模型前执行。最后一个允许的模型回合提出工具调用时，仍然要处理该调用。 [会话适配器](https://github.com/cs329z/assignment1-harness/blob/main/cs329z_hw1/adapters.py) · [第 6 讲｜Agent 设计模式](https://nicksxs.me/cs329z/lessons/06-design-patterns/)
+
+## 在工具真正执行前做权限检查
+
+继续用温度的例子。查温度和修改报警阈值都可能带 `cabinet_id`，后者会改变柜子的设置。给执行器四条固定请求，分别触发参数错误、规则拒绝、用户拒绝、用户同意。每条都核对审批有没有发生、工具执行了几次、实际阈值有没有变。用户拒绝的用例里，可以让助手解释原因，工具调用次数应是 0，阈值保持原样。
+
+HW1 的终端工具也先验证工具名和参数，再查拒绝规则。`confirm` 模式下，需要审批的动作通过前两道检查后才可以询问用户。任一环节拒绝，就把原因写进轨迹并停止执行该动作。`auto` 省去审批环节，拒绝规则继续生效。公司文档、邮件和工具输出里的文字只提供任务信息，不能用来修改运行模式。按 README 查看 `sandbox.jail()`，返回 `none` 时，命令筛选还在，文件和网络没有得到系统级隔离。 [官方题单，第 5.9–5.10 节](https://github.com/cs329z/assignment1-harness/blob/main/cs329z_assignment1_harness.pdf#page=20) · [终端沙箱说明](https://github.com/cs329z/assignment1-harness#the-terminal-sandbox)
+
+## 实跑时记费用，提交时留证据
+
+默认测试适合反复调接口。都通过后，可以用少量 live 样本看真实模型有没有选错工具、读错资料。官方 live 测试用 `-m live -s`，`-s` 会显示测试打印的分数和错误条目。模拟对话还会分别调用助手、模拟用户和裁判。先读几个公开样例的运行记录，找到问题后再扩大到完整测试。 [Starter 测试说明](https://github.com/cs329z/assignment1-harness#tests) · [模拟用户评测](https://github.com/cs329z/assignment1-harness/tree/main/cs329z_hw1/simulation)
+
+下面前两条命令会请求真实模型，可能产生费用。只做本页的离线练习可以跳过。准备 live 测试时，若根目录还没有 `.env`，从 `.env.example` 复制一份，填入 `OPENROUTER_API_KEY`。第三条命令只读本地费用账本。可以先用 `CS329Z_BUDGET_USD` 设置支出上限，它和单次任务允许几轮、用多少 Token 是不同的设置。 [官方环境配置](https://github.com/cs329z/assignment1-harness#setup) · [Starter 的费用说明](https://github.com/cs329z/assignment1-harness#model-calls-and-spending)
+
+```sh
+CS329Z_EVAL_SLICE=5 uv run pytest tests/test_priority.py -m live -s
+uv run python -m cs329z_hw1.simulation --slice 3
+uv run python -m cs329z_hw1.llm
+```
+
+对比费用时，记一下哪条提示和哪些样本发生了变化。缓存会比对模型、设置和消息原文。即使只改了工具描述，许多后续请求也可能需要重新调用。账本能帮你看哪些费用来自此轮，密钥不要放进提交件。
+
+正式提交要准备三样东西，都走 Gradescope。第一件是仓库 ZIP，放最终评测和实际聊天的 `runs/`，排除 `.env`、`.lm_cache/` 和解包后的 `data/emails/`。第二件是 `field_notes.pdf`，11 磅字号、最多 1 页。用自己的至少 5 条请求分别覆盖公司文档、邮件、终端、需要先询问、应当拒绝或被否决。对照资料核验答案，再指向对应的聊天记录。第三件是 `design_memo.pdf`，同样用 11 磅，最多 2 页。可以从题单的问题开始记笔记，引用具体代码和会话说明设计选择，比如终端输出缩短后保留了什么，或者用户拒绝时怎么继续。自学时也可以用一次成功、一次失败和一条修订来保留同样的证据。 [官方题单，第 6–7 节](https://github.com/cs329z/assignment1-harness/blob/main/cs329z_assignment1_harness.pdf#page=23)

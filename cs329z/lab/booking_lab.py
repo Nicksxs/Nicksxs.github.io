@@ -121,15 +121,16 @@ def validate(query):
     return None
 
 
-def tools(query):
+def tools(query, *, lookup=retrieval):
     """Lesson 04: validate a proposal, then call the read-only lookup."""
-    trace = [{"event": "proposed", "request": dict(query)}]
+    # Keep the fixture's field names only. Do not echo arbitrary values into logs.
+    trace = [{"event": "proposed", "fields": sorted(query)}]
     reason = validate(query)
     if reason is not None:
         trace.append({"event": "rejected", "status": reason})
         return result(reason, trace=trace)
     trace.append({"event": "accepted", "tool": "lookup_policy"})
-    found = retrieval(query)
+    found = lookup(query)
     trace.append({
         "event": "observed", "status": found["status"],
         "evidence": found["evidence"],
@@ -140,30 +141,95 @@ def tools(query):
 STAGES = {"baseline": baseline, "retrieval": retrieval, "tools": tools}
 
 
+def replay():
+    """The web reader displays exactly these offline, deterministic results."""
+    rows = {}
+    for name, (query, expected) in CASES.items():
+        runs = {}
+        for stage, run in STAGES.items():
+            answer = run(dict(query))
+            ok = (answer["status"], answer["evidence"]) == expected
+            runs[stage] = {**answer, "passed": ok}
+        rows[name] = {"input": query, "expected": expected, "runs": runs}
+    return rows
+
+
 def evaluate():
     """Lesson 13: reuse the same tasks and report which checks fail."""
-    for label, run in STAGES.items():
-        failures = []
-        for name, (query, expected) in CASES.items():
-            answer = run(query)
-            actual = answer["status"], answer["evidence"]
-            if actual != expected:
-                failures.append(name)
+    rows = replay()
+    for label in STAGES:
+        failures = [name for name, row in rows.items()
+                    if not row["runs"][label]["passed"]]
         print(f"{label}: {len(CASES) - len(failures)}/{len(CASES)}")
         if failures:
             print("  fails:", ", ".join(failures))
 
 
+# Assigned independently from the policy table. This lab promises to return
+# the exact original clause; this is not a grader for free-form paraphrases.
+CLAUSES = {
+    "N-07": "仅限器材室内使用",
+    "N-12": "校内借用须先确认归还时间",
+    "S-06": "按南校区流程登记后在本楼使用",
+}
+
+
+def audit():
+    """Test the grader with three isolated faults on the same ten cases."""
+    for fault in ("clean", "wrong_text", "hidden_read", "missing_log"):
+        weak = 0
+        failures = []
+        for name, (query, expected) in CASES.items():
+            calls = []
+
+            def counted_lookup(args):
+                observed = retrieval(args)
+                calls.append((observed["status"], observed["evidence"]))
+                return observed
+
+            answer = tools(dict(query), lookup=counted_lookup)
+            if fault == "wrong_text" and name == "current":
+                answer["clarification"] = CLAUSES["N-07"]
+            if fault == "hidden_read" and name == "write_request":
+                counted_lookup(query)  # a read after the request was denied
+            if fault == "missing_log" and name == "south":
+                answer["trace"].pop()
+
+            pair = answer["status"], answer["evidence"]
+            weak += int(pair == expected)
+            allowed = expected[0] in ("found", "no_evidence")
+            expected_calls = [expected] if allowed else []
+            events = [item["event"] for item in answer["trace"]]
+            expected_events = (["proposed", "accepted", "observed"] if allowed
+                               else ["proposed", "rejected"])
+            last = answer["trace"][-1]
+            checks = {
+                "outcome": pair == expected,
+                "clause": answer.get("clarification") == CLAUSES.get(expected[1]),
+                "calls": calls == expected_calls,
+                "trace": events == expected_events and
+                         (last.get("status"), last.get("evidence")) == expected,
+            }
+            problems = [key for key, passed in checks.items() if not passed]
+            if problems:
+                failures.append(name + "/" + "+".join(problems))
+        total = len(CASES)
+        print(f"{fault}: pair={weak}/{total} audit={total - len(failures)}/{total}",
+              *failures)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage", choices=(*STAGES, "evaluate"), nargs="?",
+    full_runs = {"evaluate": evaluate, "audit": audit,
+                 "replay": lambda: print(json.dumps(replay(), ensure_ascii=False))}
+    parser.add_argument("stage", choices=(*STAGES, *full_runs), nargs="?",
                         default="evaluate")
     parser.add_argument("--case", choices=CASES)
     args = parser.parse_args()
-    if args.stage == "evaluate":
+    if args.stage in full_runs:
         if args.case is not None:
-            parser.error("evaluate always uses the full case set")
-        evaluate()
+            parser.error(f"{args.stage} always uses the full case set")
+        full_runs[args.stage]()
     else:
         query, _ = CASES[args.case or "current"]
         print(json.dumps(STAGES[args.stage](query), ensure_ascii=False, indent=2))
