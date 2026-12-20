@@ -366,14 +366,14 @@
   </entry>
   
   <entry>
-    <title>Qwen-Image 2.1 入门：从一句提示词到一张图，6GB 显存为什么也能跑</title>
+    <title>Qwen-Image 2.1 提示词写法与本地部署：6GB 显存运行参数与出图实测</title>
     <link href="https://nicksxs.me/2026/09/27/Qwen-Image-2-1%E5%85%A5%E9%97%A8-%E4%B8%BA%E4%BB%80%E4%B9%88%E5%AE%83%E5%80%BC%E5%BE%97%E5%85%B3%E6%B3%A8%E4%BB%A5%E5%8F%8A%E4%BD%8E%E9%85%8D%E6%98%BE%E5%8D%A1%E5%A6%82%E4%BD%95%E8%B7%91%E8%B5%B7%E6%9D%A5/"/>
     <id>https://nicksxs.me/2026/09/27/Qwen-Image-2-1%E5%85%A5%E9%97%A8-%E4%B8%BA%E4%BB%80%E4%B9%88%E5%AE%83%E5%80%BC%E5%BE%97%E5%85%B3%E6%B3%A8%E4%BB%A5%E5%8F%8A%E4%BD%8E%E9%85%8D%E6%98%BE%E5%8D%A1%E5%A6%82%E4%BD%95%E8%B7%91%E8%B5%B7%E6%9D%A5/</id>
     <published>2026-09-27T12:00:00.000Z</published>
     <updated>2026-09-27T12:00:00.000Z</updated>
     
     
-    <summary type="html">从普通人的视角解释 Qwen-Image 2.1 如何把一句提示词变成图片，文本编码器、DiT 和 VAE 为什么缺一不可，以及 RTX 3060 6GB 配合 32GB 内存如何通过 Unsloth Desktop 和模型卸载跑起来。</summary>
+    <summary type="html">详解 Qwen-Image 2.1 提示词写法、文本编码器与 DiT/VAE 生图流程，并给出 RTX 3060 6GB 显存搭配 32GB 内存通过 Unsloth Desktop 与模型卸载跑通本地生图的实测配置。</summary>
     
     
     
@@ -439,7 +439,7 @@
   </entry>
   
   <entry>
-    <title>6GB显存能跑35B MoE吗：FreeToken极限配置、性能压榨与实操教程</title>
+    <title>6GB 显存跑 35B MoE 实测：FreeToken 专家缓存极限配置与压测数据</title>
     <link href="https://nicksxs.me/2026/09/05/6GB%E6%98%BE%E5%AD%98%E8%B7%9135B-MoE-FreeToken%E6%9E%81%E9%99%90%E9%85%8D%E7%BD%AE%E4%B8%8E%E5%AE%9E%E6%93%8D%E6%95%99%E7%A8%8B/"/>
     <id>https://nicksxs.me/2026/09/05/6GB%E6%98%BE%E5%AD%98%E8%B7%9135B-MoE-FreeToken%E6%9E%81%E9%99%90%E9%85%8D%E7%BD%AE%E4%B8%8E%E5%AE%9E%E6%93%8D%E6%95%99%E7%A8%8B/</id>
     <published>2026-09-05T02:00:00.000Z</published>
@@ -518,14 +518,14 @@
   </entry>
   
   <entry>
-    <title>让chatgpt来给我讲解下deepseek harness的插件体系</title>
+    <title>DeepSeek Harness 插件体系解析：Agent Loop、权限、工具与组装机制</title>
     <link href="https://nicksxs.me/2026/08/16/%E8%AE%A9chatgpt%E6%9D%A5%E7%BB%99%E6%88%91%E8%AE%B2%E8%A7%A3%E4%B8%8Bdeepseek-harness%E7%9A%84%E6%8F%92%E4%BB%B6%E4%BD%93%E7%B3%BB/"/>
     <id>https://nicksxs.me/2026/08/16/%E8%AE%A9chatgpt%E6%9D%A5%E7%BB%99%E6%88%91%E8%AE%B2%E8%A7%A3%E4%B8%8Bdeepseek-harness%E7%9A%84%E6%8F%92%E4%BB%B6%E4%BD%93%E7%B3%BB/</id>
     <published>2026-08-16T15:07:34.000Z</published>
     <updated>2026-08-16T15:07:34.000Z</updated>
     
     
-    <summary type="html">最近deepseek发布了harness，试用了一下结合deepseek-4-flash，用它尝试写一个php的现代版phpmyadmin，因为也是一个比较重要且有一点复杂度的应用 试了下除了数据展示有点问题，修了一轮就完成了，整体表现还是不错的 然后看了下它主打的是万物都是插…</summary>
+    <summary type="html">结合 DeepSeek Harness 架构拆解其全插件化设计，说明 Agent Loop、模型、文件工具、权限审批、存储与 Web UI 插件如何按请求组装协同及替换扩展。</summary>
     
     
     
