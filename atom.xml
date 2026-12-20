@@ -6,7 +6,7 @@
   <link href="https://nicksxs.me/atom.xml" rel="self"/>
   
   <link href="https://nicksxs.me/"/>
-  <updated>2026-12-13T14:36:27.000Z</updated>
+  <updated>2026-12-20T14:50:00.000Z</updated>
   <id>https://nicksxs.me/</id>
   
   <author>
@@ -15,6 +15,37 @@
   </author>
   
   <generator uri="https://hexo.io/">Hexo</generator>
+  
+  <entry>
+    <title>五款大模型 Pass@1 工程题同卷实测：Gemini Helium、Hydrogen、Muse 30B、DeepSeek V4 Pro 与 Qwen4</title>
+    <link href="https://nicksxs.me/2026/12/20/%E4%BA%94%E6%AC%BE%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%90%8C%E5%8D%B7%E5%AE%9E%E6%B5%8B-Helium-Hydrogen-Muse-DeepSeek-Qwen4/"/>
+    <id>https://nicksxs.me/2026/12/20/%E4%BA%94%E6%AC%BE%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%90%8C%E5%8D%B7%E5%AE%9E%E6%B5%8B-Helium-Hydrogen-Muse-DeepSeek-Qwen4/</id>
+    <published>2026-12-20T14:50:00.000Z</published>
+    <updated>2026-12-20T14:50:00.000Z</updated>
+    
+    
+    <summary type="html">用自建的三道工程题（并发资金审计、最小 Diff 修 Bug、SQLite 汇总陷阱），在统一 Pass@1 和 high 思考档下同卷实测 Gemini Helium、Gemini 4 Hydrogen、Muse Glimmer 1.5 30B、DeepSeek V4 Pro 与 Qwen4-35B-A3B，记录原始成绩、显存与速度，以及翻开原始输出后看到的真实扣分原因。</summary>
+    
+    
+    
+    <category term="LLM" scheme="https://nicksxs.me/categories/LLM/"/>
+    
+    
+    <category term="LLM" scheme="https://nicksxs.me/tags/LLM/"/>
+    
+    <category term="llama.cpp" scheme="https://nicksxs.me/tags/llama-cpp/"/>
+    
+    <category term="DeepSeek" scheme="https://nicksxs.me/tags/DeepSeek/"/>
+    
+    <category term="Qwen4" scheme="https://nicksxs.me/tags/Qwen4/"/>
+    
+    <category term="大模型评测" scheme="https://nicksxs.me/tags/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E8%AF%84%E6%B5%8B/"/>
+    
+    <category term="Gemini" scheme="https://nicksxs.me/tags/Gemini/"/>
+    
+    <category term="Muse" scheme="https://nicksxs.me/tags/Muse/"/>
+    
+  </entry>
   
   <entry>
     <title>Multi Agent 怎么取舍：从单 Agent 的瓶颈讲到拆分后的工程问题</title>
@@ -110,13 +141,13 @@
     
     <category term="Codex" scheme="https://nicksxs.me/tags/Codex/"/>
     
-    <category term="Node.js" scheme="https://nicksxs.me/tags/Node-js/"/>
-    
-    <category term="PWA" scheme="https://nicksxs.me/tags/PWA/"/>
-    
     <category term="Antigravity" scheme="https://nicksxs.me/tags/Antigravity/"/>
     
     <category term="ACP" scheme="https://nicksxs.me/tags/ACP/"/>
+    
+    <category term="Node.js" scheme="https://nicksxs.me/tags/Node-js/"/>
+    
+    <category term="PWA" scheme="https://nicksxs.me/tags/PWA/"/>
     
   </entry>
   
@@ -495,25 +526,6 @@
     
     
     <summary type="html">最近deepseek发布了harness，试用了一下结合deepseek-4-flash，用它尝试写一个php的现代版phpmyadmin，因为也是一个比较重要且有一点复杂度的应用 试了下除了数据展示有点问题，修了一轮就完成了，整体表现还是不错的 然后看了下它主打的是万物都是插…</summary>
-    
-    
-    
-    <category term="LLM" scheme="https://nicksxs.me/categories/LLM/"/>
-    
-    
-    <category term="LLM" scheme="https://nicksxs.me/tags/LLM/"/>
-    
-  </entry>
-  
-  <entry>
-    <title>Pi Agent 工具系统：Read、Write、Edit 与 Bash 的实现原理</title>
-    <link href="https://nicksxs.me/2026/08/09/%E6%9D%A5%E5%AD%A6%E4%B9%A0%E4%B8%8Bpi-agent%E7%9A%84%E5%8E%9F%E7%90%86/"/>
-    <id>https://nicksxs.me/2026/08/09/%E6%9D%A5%E5%AD%A6%E4%B9%A0%E4%B8%8Bpi-agent%E7%9A%84%E5%8E%9F%E7%90%86/</id>
-    <published>2026-08-09T13:23:24.000Z</published>
-    <updated>2026-08-09T13:23:24.000Z</updated>
-    
-    
-    <summary type="html">本文拆解 Pi Agent 的核心工具系统，说明 Read、Write、Edit、Bash 的输入结构、文件读写流程、输出截断、变更队列与命令执行机制。</summary>
     
     
     
